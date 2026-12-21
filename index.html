@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bookmarks</title>
+<title>Bookmark</title>
 <meta name="theme-color" content="#F6F4EF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -221,6 +221,7 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
 .bsep{height:1px;background:var(--line);margin:4px 8px}
 #bar-del{color:var(--danger)}
 .bar:not(.hlmode) #bar-del{display:none}
+#ad-url{display:block;width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px;margin-bottom:6px}#ad-url:focus{outline:0;border-color:var(--ink)}
 .chips{justify-content:center;gap:6px}.chip{padding:6px;min-width:40px;min-height:40px;justify-content:center;border-radius:50%}.chip .dot{width:22px;height:22px}
 .sheet.center{top:calc((100% - var(--kb))/2);bottom:auto;transform:translate(-50%,-50%);width:min(calc(100% - 24px),520px);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;max-height:calc(100% - var(--kb) - 24px)}
 .ctrl .back{flex:none;width:34px;height:40px;border:0;background:transparent;box-shadow:none;margin:0 0 0 -4px}
@@ -290,6 +291,12 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
   <div class="acts" id="ac-body"></div>
 </section>
 
+<section class="sheet center" id="sh-add" hidden aria-label="Add a link">
+  <div class="sh-head"><span>Add a link</span></div>
+  <input id="ad-url" type="url" inputmode="url" autocomplete="off" placeholder="Paste the link here">
+  <p class="err" id="ad-err" role="alert"></p>
+  <div class="srow"><button class="btn ghost" id="ad-cancel" type="button">Cancel</button><button class="btn solid" id="ad-save" type="button">Save</button></div>
+</section>
 <section class="sheet center" id="sh-comment" hidden aria-label="Add a comment">
   <div class="sh-head"><span class="dot" id="cm-dot"></span><span>Why does this matter?</span></div>
   <blockquote class="q" id="cm-quote"></blockquote>
@@ -307,7 +314,7 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
 <script>
 (function(){
 "use strict";
-var VERSION="Prototype v10";
+var VERSION="Prototype v11";
 var $=function(s){return document.querySelector(s);};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 var COLORS=[["red","To do"],["orange","Keep"],["yellow","Inspiration"],["green","Writing"],["blue","Research"],["purple","Question"]];
@@ -380,11 +387,11 @@ function applyOps(items,ops){
 }
 
 /* ---------- talking to the Google script ---------- */
-function api(action,payload){
+function api(action,payload,ms){
   if(!cfg)return Promise.reject(new Error("noconfig"));
   if(navigator.onLine===false)return Promise.reject(new Error("offline"));
   var ctl=("AbortController" in window)?new AbortController():null;
-  var to=setTimeout(function(){if(ctl)ctl.abort();},25000);
+  var to=setTimeout(function(){if(ctl)ctl.abort();},ms||25000);
   var body=JSON.stringify(Object.assign({key:cfg.key,action:action},payload||{}));
   return fetch(cfg.url,{method:"POST",body:body,headers:{"Content-Type":"text/plain;charset=utf-8"},redirect:"follow",signal:ctl?ctl.signal:undefined})
     .then(function(r){return r.json();})
@@ -862,14 +869,41 @@ art.addEventListener("click",function(e){
 $("#v-list").addEventListener("click",function(){st.view="list";setPref("view","list");render();});
 $("#v-grid").addEventListener("click",function(){st.view="grid";setPref("view","grid");render();});
 $("#search").addEventListener("input",function(){st.q=this.value.trim();render();});
-$("#add").addEventListener("click",function(){toast("Adding links is not part of this prototype. It comes in the real build.");});
+$("#add").addEventListener("click",function(){
+  $("#ad-url").value="";$("#ad-err").textContent="";openS("sh-add");
+  setTimeout(function(){try{$("#ad-url").focus();}catch(e){}},60);
+});
+$("#ad-cancel").addEventListener("click",function(){closeS();});
+$("#ad-url").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("#ad-save").click();}});
+$("#ad-save").addEventListener("click",function(){
+  var url=$("#ad-url").value.trim(),err=$("#ad-err"),b=this;
+  if(url&&!/^https?:\/\//i.test(url)&&/^[\w-]+(\.[\w-]+)+(\/|$)/.test(url))url="https://"+url;
+  if(!/^https?:\/\/\S+$/i.test(url)){err.textContent="Paste a full link, like https://example.com/post";return;}
+  err.textContent="";b.disabled=true;b.textContent="Saving";
+  api("add",{url:url},90000).then(function(res){
+    closeS();
+    return flush().then(function(){render();toast(res.added?"Saved: "+res.title:"Already in your library: "+res.title);});
+  },function(e){
+    err.textContent=e.message==="offline"||!e.server?"No connection. Try again when you are online.":e.message==="denied"?"The key was refused. Check Settings.":e.message==="badurl"?"That does not look like a web link.":"Could not save this link.";
+  }).then(function(){b.disabled=false;b.textContent="Save";});
+});
 $("#sync").addEventListener("click",function(){
   var b=this;if(b.classList.contains("spin"))return;
   b.classList.add("spin");
+  var added=0,problems=0,mailErr=null;
+  function pull(n){
+    return api("sync",{},170000).then(function(r){added+=r.added||0;problems+=r.problems||0;return r.more&&n<12?pull(n+1):null;});
+  }
   flush().then(function(r){
+    if(!r.ok)return r;
+    return pull(0).then(null,function(e){mailErr=e;}).then(function(){return flush();}).then(function(r2){r2.mailErr=mailErr;return r2;});
+  }).then(function(r){
     b.classList.remove("spin");render();
-    if(r.ok)toast(r.sent?"Synced. "+r.sent+" change"+(r.sent===1?"":"s")+" sent.":"Up to date.");
-    else if(r.denied)toast("The key was refused. Check Settings.");
+    if(r.ok){
+      if(r.mailErr)toast(r.mailErr.message==="gmail"?"Gmail is not connected to the script yet. Run authorizeGmail in the script editor, then deploy a new version.":r.mailErr.message==="denied"?"The key was refused. Check Settings.":"Could not read the mail right now. Try again in a minute.");
+      else if(added)toast(added+" new item"+(added===1?"":"s")+" saved."+(problems?" "+problems+" could not be saved.":""));
+      else toast(r.sent?"Synced. "+r.sent+" change"+(r.sent===1?"":"s")+" sent.":"Up to date.");
+    }else if(r.denied)toast("The key was refused. Check Settings.");
     else toast("No connection. Your changes are saved on this device and will go when you are online.");
   });
 });
