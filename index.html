@@ -778,9 +778,12 @@ function showTip(id){
   if(!h||!h.comment||!ms.length){hideTip();return;}
   tipEl.className="tip c-"+hc(h);tipEl.textContent=h.comment;tipEl.hidden=false;tipId=id;
   var rs=ms[ms.length-1].getClientRects(),r=rs[rs.length-1]||ms[ms.length-1].getBoundingClientRect();
-  var w=tipEl.offsetWidth,hh=tipEl.offsetHeight,vw=window.innerWidth,x,y;
-  if(r.right+24+w<=vw-8){x=r.right+24;y=r.top+(r.height-hh)/2;}
-  else{x=Math.max(8,Math.min(r.right-w,vw-w-8));y=r.top-hh-8;if(y<8)y=r.bottom+8;}
+  var vw=window.innerWidth,lim=vw-8;
+  if(bar.classList.contains("show"))lim=Math.min(lim,vw-8-bar.offsetWidth-8);
+  tipEl.style.maxWidth=Math.min(260,lim-16)+"px";
+  var w=tipEl.offsetWidth,hh=tipEl.offsetHeight,x,y;
+  x=Math.max(8,Math.min(r.right-w,lim-w));
+  y=(r.top>window.innerHeight-r.bottom)?r.top-hh-8:r.bottom+8;
   tipEl.style.left=x+"px";tipEl.style.top=Math.max(8,y)+"px";
 }
 function hideTip(){tipEl.hidden=true;tipId=null;}
