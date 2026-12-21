@@ -1,6 +1,6 @@
 /* Keeps the reader itself (page, icons, fonts) on the device so it opens without internet.
    Articles are not stored here. They are saved by the app only when you switch on "Available offline". */
-var SHELL = 'bookmark-shell-v1';
+var SHELL = 'bookmark-shell-v2';
 var FONTS = 'bookmark-fonts-v1';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
