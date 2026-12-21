@@ -143,6 +143,7 @@ button{cursor:pointer}
 .essay{font-family:var(--read);font-size:19px;line-height:1.72}
 .essay h1{font-family:var(--read);font-size:34px;line-height:1.15;margin:0 0 6px;text-wrap:balance;font-weight:600}
 .essay h2{font-family:var(--read);font-size:24px;line-height:1.25;margin:36px 0 8px;font-weight:600;text-wrap:balance}
+.essay .dek{font-family:var(--ui);font-size:17px;line-height:1.35;color:var(--muted);margin:6px 0 14px}
 .essay .by{font-family:var(--ui);font-size:13.5px;color:var(--muted);margin:0 0 28px}
 .essay p{margin:0 0 18px}
 .essay blockquote{margin:24px 0;padding:2px 0 2px 18px;border-left:3px solid var(--ink);font-style:italic}
@@ -211,13 +212,15 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
 .ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 26px}
 .mv{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--hover);border-radius:999px;padding:0 2px 0 8px;min-height:42px}
 .mv span{font-size:12px;color:var(--muted);white-space:nowrap}
+@media (max-width:399px){.mv span{display:none}.mv{padding-left:12px}}
 .mv select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--ink);padding:8px 16px 8px 2px;min-height:40px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23191815' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center}
 .tg{display:inline-flex;align-items:center;gap:5px;border:0;background:var(--hover);border-radius:999px;padding:0 6px 0 9px;min-height:42px;font-size:14px;font-weight:500;cursor:pointer}
 .tg .sw{width:34px;height:22px}.tg .sw::after{width:16px;height:16px}
 .tg[aria-checked="true"] .sw{background:var(--ink)}
 .tg[aria-checked="true"] .sw::after{transform:translateX(12px)}
 .tg[aria-busy="true"]{opacity:.6}
-.ctrl .del{margin-left:auto;color:var(--danger);border:0;background:var(--hover);min-height:42px;width:40px;padding:0;display:grid;place-items:center}
+.ctrl .thm{margin-left:auto;color:var(--ink);border:0;background:var(--hover);min-height:42px;width:40px;padding:0;display:grid;place-items:center}
+.ctrl .del{color:var(--danger);border:0;background:var(--hover);min-height:42px;width:40px;padding:0;display:grid;place-items:center}
 .bar{position:fixed;right:8px;bottom:auto;top:50%;width:auto;display:flex;flex-direction:column;gap:2px;padding:8px 4px;border-radius:18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 24px rgba(20,18,15,.18);transform:translate(200%,-50%);transition:transform .16s ease-out;z-index:30;max-height:calc(100% - 24px);overflow:auto}
 .bar.show{transform:translate(0,-50%)}
 .bar button{min-height:44px;min-width:44px;padding:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;border-radius:12px;background:transparent;border:0;color:var(--ink);font-size:14px;line-height:1.2;white-space:nowrap}
@@ -276,7 +279,7 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
 </section>
 
 <section id="v-read" hidden>
-  <main class="wrap"><div class="ctrl" id="r-ctrl"><button class="ib back" id="r-back" type="button" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><label class="mv"><span>Move to</span><select id="r-move" aria-label="Move to"><option value="unread">Unread</option><option value="read">Read</option><option value="favorite">Favorite</option><option value="process">Process</option></select></label><button class="tg" id="r-off" type="button" role="switch" aria-checked="false"><span>Offline</span><span class="sw"></span></button><button class="btn del" id="r-del" type="button" aria-label="Delete"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button></div><article class="essay" id="article"></article></main>
+  <main class="wrap"><div class="ctrl" id="r-ctrl"><button class="ib back" id="r-back" type="button" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><label class="mv"><span>Move to</span><select id="r-move" aria-label="Move to"><option value="unread">Unread</option><option value="read">Read</option><option value="favorite">Favorite</option><option value="process">Process</option></select></label><button class="tg" id="r-off" type="button" role="switch" aria-checked="false"><span>Offline</span><span class="sw"></span></button><button class="btn thm" id="r-thm" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="thm-ico"></svg></button><button class="btn del" id="r-del" type="button" aria-label="Delete"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button></div><article class="essay" id="article"></article></main>
 </section>
 
 <div class="tip" id="tip" hidden></div>
@@ -325,7 +328,7 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
 <script>
 (function(){
 "use strict";
-var VERSION="Prototype v14";
+var VERSION="Prototype v15";
 var $=function(s){return document.querySelector(s);};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 var COLORS=[["red","To do"],["orange","Keep"],["yellow","Inspiration"],["green","Writing"],["blue","Research"],["purple","Question"]];
@@ -335,16 +338,20 @@ var LABEL={unread:"Moved back to Unread",read:"Marked as read",favorite:"Added t
 var TAGS={email:"Email",substack:"Substack",blog:"Blog",web:"Web"};
 var PAL=[["#1f3a5f","#f2c14e"],["#7a2e3a","#f4d6cc"],["#2e5e4e","#e9ecc9"],["#3b2f63","#f0a6ca"],["#c8553d","#2d1e2f"],["#0f4c5c","#e36414"]];
 var AVC=["#3b5b92","#8a4b6b","#3f7a62","#8b6a2f","#5b4b8a","#a2503c","#2f6f7a"];
-var THEMES=[["medium","Medium"],["light","Light"],["dark","Dark"]],THEME_BG={medium:"#F6F4EF",light:"#ffffff",dark:"#171614"};
+var THEMES=[["light","Light"],["medium","Medium"],["dark","Dark"]],THEME_BG={medium:"#F6F4EF",light:"#ffffff",dark:"#171614"};
 function curTheme(){var t=document.documentElement.getAttribute("data-theme");return t==="light"||t==="dark"?t:"medium";}
 function applyTheme(t){
   if(t==="medium")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);
   try{localStorage.setItem("bk_theme",t);}catch(e){}
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",THEME_BG[t]);
+  var ti=$("#thm-ico"),tb=$("#r-thm");
+  if(ti)ti.innerHTML=t==="light"?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':t==="dark"?'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>':'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>';
+  if(tb){var nx=THEMES[(THEMES.map(function(x){return x[0];}).indexOf(t)+1)%3][1];tb.setAttribute("aria-label","Colors: "+THEMES.filter(function(x){return x[0]===t;})[0][1]+". Switch to "+nx);}
   var g=$("#st-theme");if(g)Array.prototype.forEach.call(g.children,function(b){b.setAttribute("aria-checked",String(b.dataset.t===t));});
 }
 function buildThemePicker(){var g=$("#st-theme");THEMES.forEach(function(x){var b=el("button",null,x[1]);b.type="button";b.dataset.t=x[0];b.setAttribute("role","radio");b.addEventListener("click",function(){applyTheme(x[0]);});g.appendChild(b);});applyTheme(curTheme());}
 buildThemePicker();
+$("#r-thm").addEventListener("click",function(){var ids=THEMES.map(function(x){return x[0];});applyTheme(ids[(ids.indexOf(curTheme())+1)%3]);});
 var art=$("#article"),bar=$("#bar"),backdrop=$("#backdrop"),toastEl=$("#toast");
 
 /* ---------- settings kept on this device ---------- */
@@ -655,6 +662,17 @@ function sanitize(html){
   var frag=document.createDocumentFragment();while(doc.body.firstChild)frag.appendChild(doc.body.firstChild);
   return frag;
 }
+function fixHead(it){
+  var h1=art.querySelector("h1"),by=art.querySelector(".by");
+  if(by&&!by.textContent.trim()&&it&&it.author)by.textContent=it.author;
+  if(!h1||!by||art.querySelector(".dek"))return;
+  // Older saves carry the subtitle as an italic first paragraph after the author line: move it up under the title.
+  var n=by.nextElementSibling;
+  if(!n||n.tagName!=="P"||n.children.length!==1||!/^(EM|I)$/.test(n.children[0].tagName))return;
+  var t=n.textContent.replace(/\s+/g," ").trim();
+  if(!t||t.length>300||n.children[0].textContent.replace(/\s+/g," ").trim()!==t)return;
+  var d=el("p","dek",t);by.parentNode.insertBefore(d,by);n.remove();
+}
 function openReader(id){
   var it=findItem(id);if(!it)return;
   if(!st.online&&!st.offline[id]){toast("Not saved for offline. Connect to read it.");return;}
@@ -674,7 +692,7 @@ function openReader(id){
     });
   }).then(function(x){
     if(!cur||cur.id!==id)return;
-    cur.ent=x.ent;art.textContent="";art.appendChild(sanitize(x.html));renderAll();updateFoot();
+    cur.ent=x.ent;art.textContent="";art.appendChild(sanitize(x.html));fixHead(findItem(id));renderAll();updateFoot();
     if(x.fromDevice&&navigator.onLine!==false){
       // Pick up highlights made on another device while the article opened from this device's copy.
       api("highlights",{id:id}).then(function(j){
