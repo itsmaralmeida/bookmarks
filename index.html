@@ -225,6 +225,23 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
 .vcomment.none{color:var(--muted)}
 .vrow .ib{flex:none}
 .vrow .vdel{color:var(--danger);border-color:var(--danger)}
+.bar{left:8px;right:auto;bottom:auto;top:50%;width:auto;display:flex;flex-direction:column;gap:2px;padding:8px 4px;border-radius:18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 24px rgba(20,18,15,.18);transform:translate(-200%,-50%);z-index:30;max-height:calc(100% - 24px);overflow:auto}
+.bar.show{transform:translate(0,-50%)}
+.bar button{min-height:44px;min-width:44px;padding:0;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;background:transparent;border:0;color:var(--ink);font-size:14px;line-height:1.2;white-space:nowrap}
+.bar .lbl{display:none}
+.bar.open button{justify-content:flex-start;padding:0 14px 0 9px}
+.bar.open .lbl{display:inline}
+.bar .dot{flex:none;width:26px;height:26px;border:0;box-shadow:0 0 0 2px var(--surface),0 0 0 3px rgba(25,24,21,.12)}
+.bar button.cur .dot{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.bar svg{flex:none;width:22px;height:22px}
+.bar .qm{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:14px;line-height:1}
+.bsep{height:1px;background:var(--line);margin:4px 8px}
+#bar-del{color:var(--danger)}
+.bar:not(.hlmode) #bar-del{display:none}
+.bar .ic-edit,.bar .l-edit{display:none}
+.bar.hascomment .ic-edit{display:inline}.bar.hascomment .ic-add{display:none}
+.bar.open.hascomment .l-edit{display:inline}.bar.open.hascomment .l-add{display:none}
+.sheet.center{top:calc((100% - var(--kb))/2);bottom:auto;transform:translate(-50%,-50%);width:min(calc(100% - 24px),520px);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;max-height:calc(100% - var(--kb) - 24px)}
 .ctrl .back{flex:none;width:34px;height:40px;border:0;background:transparent;box-shadow:none;margin:0 0 0 -4px}
 .wrap{padding-top:calc(16px + env(safe-area-inset-top))}
 </style>
@@ -270,13 +287,17 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
   <main class="wrap"><div class="ctrl" id="r-ctrl"><button class="ib back" id="r-back" type="button" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><label class="mv"><span>Move to</span><select id="r-move" aria-label="Move to"><option value="unread">Unread</option><option value="read">Read</option><option value="favorite">Favorite</option><option value="process">Process</option></select></label><button class="tg" id="r-off" type="button" role="switch" aria-checked="false"><span>Offline</span><span class="sw"></span></button><button class="btn del" id="r-del" type="button" aria-label="Delete"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button></div><article class="essay" id="article"></article></main>
 </section>
 
-<div class="bar" id="bar" role="toolbar" aria-label="Highlight color">
-  <button type="button" data-color="red"><span class="dot d-red"></span>To do</button>
-  <button type="button" data-color="orange"><span class="dot d-orange"></span>Keep</button>
-  <button type="button" data-color="yellow"><span class="dot d-yellow"></span>Inspiration</button>
-  <button type="button" data-color="green"><span class="dot d-green"></span>Writing</button>
-  <button type="button" data-color="blue"><span class="dot d-blue"></span>Research</button>
-  <button type="button" data-color="purple"><span class="dot d-purple"></span>Question</button>
+<div class="bar" id="bar" role="toolbar" aria-label="Highlight">
+  <button type="button" data-color="red" aria-label="To do"><span class="dot d-red"></span><span class="lbl">To do</span></button>
+  <button type="button" data-color="orange" aria-label="Keep"><span class="dot d-orange"></span><span class="lbl">Keep</span></button>
+  <button type="button" data-color="yellow" aria-label="Inspiration"><span class="dot d-yellow"></span><span class="lbl">Inspiration</span></button>
+  <button type="button" data-color="green" aria-label="Writing"><span class="dot d-green"></span><span class="lbl">Writing</span></button>
+  <button type="button" data-color="blue" aria-label="Research"><span class="dot d-blue"></span><span class="lbl">Research</span></button>
+  <button type="button" data-color="purple" aria-label="Question"><span class="dot d-purple"></span><span class="lbl">Question</span></button>
+  <button type="button" id="bar-help" aria-label="What the colors mean" aria-expanded="false"><span class="qm">?</span><span class="lbl">What the colors mean</span></button>
+  <span class="bsep"></span>
+  <button type="button" id="bar-comment" aria-label="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ic-add"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></g><g class="ic-edit"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></g></svg><span class="lbl l-add">Add comment</span><span class="lbl l-edit">Edit comment</span></button>
+  <button type="button" id="bar-del" aria-label="Delete highlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg><span class="lbl">Delete</span></button>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="backdrop" id="backdrop" hidden></div>
@@ -287,18 +308,12 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
   <div class="acts" id="ac-body"></div>
 </section>
 
-<section class="sheet" id="sh-comment" hidden aria-label="Add a comment">
+<section class="sheet center" id="sh-comment" hidden aria-label="Add a comment">
   <div class="sh-head"><span class="dot" id="cm-dot"></span><span>Why does this matter?</span></div>
   <blockquote class="q" id="cm-quote"></blockquote>
+  <div class="chips" id="cm-chips"></div>
   <textarea id="cm-text" placeholder="Optional. Say why you highlighted this."></textarea>
   <div class="srow"><button class="btn ghost" id="cm-skip" type="button">Skip</button><button class="btn solid" id="cm-save" type="button">Save</button></div>
-</section>
-
-<section class="sheet" id="sh-view" hidden aria-label="Highlight">
-  <div class="vrow"><span class="dot" id="vw-dot"></span><p class="vcomment" id="vw-text"></p>
-    <button class="ib" id="vw-edit" type="button" aria-label="Edit highlight"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-    <button class="ib vdel" id="vw-del" type="button" aria-label="Delete highlight"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>
-  </div>
 </section>
 
 <section class="sheet" id="sh-edit" hidden aria-label="Edit highlight">
@@ -323,7 +338,7 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
 <script>
 (function(){
 "use strict";
-var VERSION="Prototype v4";
+var VERSION="Prototype v6";
 var $=function(s){return document.querySelector(s);};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 var COLORS=[["red","To do"],["orange","Keep"],["yellow","Inspiration"],["green","Writing"],["blue","Research"],["purple","Question"]];
@@ -461,7 +476,7 @@ window.addEventListener("resize",setKb);setKb();
 function openS(id){closeS(true);openSheet=id;$("#"+id).hidden=false;backdrop.hidden=false;bar.classList.remove("show");toastEl.hidden=true;}
 function closeS(silent){
   if(!openSheet)return;
-  if(openSheet==="sh-comment")draft=null;
+  if(openSheet==="sh-comment")cmH=null;
   $("#"+openSheet).hidden=true;backdrop.hidden=true;openSheet=null;openId=null;
   if(!silent)setTimeout(setKb,50);
 }
@@ -776,49 +791,74 @@ document.addEventListener("selectionchange",function(){
   clearTimeout(selTimer);
   selTimer=setTimeout(function(){
     if(!cur||!cur.ent||openSheet||barTouch)return;
-    pendingSel=readSelection();bar.classList.toggle("show",!!pendingSel);
+    var sel=readSelection();
+    if(sel){pendingSel=sel;barMode="select";activeHl=null;bar.classList.remove("hlmode","hascomment");clearCur();bar.classList.add("show");}
+    else{pendingSel=null;if(barMode==="select")bar.classList.remove("show");}
   },140);
 });
 function holdBar(){barTouch=true;setTimeout(function(){barTouch=false;},900);}
 ["pointerdown","touchstart","mousedown"].forEach(function(t){bar.addEventListener(t,function(e){holdBar();if(t==="mousedown")e.preventDefault();},{passive:false});});
+var barMode="select",activeHl=null,lastColor="yellow";
+function clearCur(){var l=bar.querySelectorAll("button.cur");for(var i=0;i<l.length;i++)l[i].classList.remove("cur");}
+function hideBar(){bar.classList.remove("show");barMode="select";activeHl=null;}
+function barForHighlight(id){
+  var h=find(id);if(!h)return;
+  barMode="hl";activeHl=id;pendingSel=null;
+  bar.classList.add("hlmode","show");bar.classList.toggle("hascomment",!!h.comment);
+  clearCur();var cb=bar.querySelector('button[data-color="'+h.color+'"]');if(cb)cb.classList.add("cur");
+}
 bar.addEventListener("click",function(e){
-  var b=e.target.closest("button[data-color]");if(!b||!pendingSel||!cur||!cur.ent)return;
-  create(b.getAttribute("data-color"));
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="bar-help"){var o=bar.classList.toggle("open");b.setAttribute("aria-expanded",String(o));return;}
+  if(!cur||!cur.ent)return;
+  var color=b.getAttribute("data-color");
+  if(barMode==="select"){
+    if(!pendingSel)return;
+    if(color){lastColor=color;create(color,pendingSel,false);}
+    else if(b.id==="bar-comment"){create(lastColor,pendingSel,true);}
+    return;
+  }
+  var h=find(activeHl);if(!h)return;
+  if(color){h.color=color;h.updated=Date.now();touch();renderAll();barForHighlight(h.id);}
+  else if(b.id==="bar-comment"){openComment(h,false);}
+  else if(b.id==="bar-del"){
+    h.deleted=true;h.updated=Date.now();touch();hideBar();renderAll();
+    toast("Highlight deleted.",function(){h.deleted=false;h.updated=Date.now();touch();renderAll();});
+  }
 });
+document.addEventListener("click",function(e){if(barMode==="hl"&&!e.target.closest("#bar")&&!e.target.closest("mark.hl"))hideBar();});
 function uid(){return "h"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-var draft=null;
-function create(color){
-  var now=Date.now();
-  var h={id:uid(),color:color,comment:"",quote:pendingSel.quote,prefix:pendingSel.prefix,suffix:pendingSel.suffix,start:pendingSel.start,created:now,updated:now,deleted:false};
-  draft=h;
+var cmH=null,cmNew=false,cmColor="yellow";
+function newHl(color,sel){var now=Date.now();return {id:uid(),color:color,comment:"",quote:sel.quote,prefix:sel.prefix,suffix:sel.suffix,start:sel.start,created:now,updated:now,deleted:false};}
+function create(color,sel,withComment){
+  var h=newHl(color,sel);
   var s=window.getSelection();if(s)s.removeAllRanges();
-  pendingSel=null;bar.classList.remove("show");
-  openComment(h);
+  pendingSel=null;hideBar();
+  if(withComment){openComment(h,true);return;}
+  cur.ent.items.push(h);renderAll();touch();
 }
 function setDot(e,color){e.className="dot d-"+color;}
-function openComment(h){
-  openS("sh-comment");openId=h.id;
-  setDot($("#cm-dot"),h.color);
-  var q=$("#cm-quote");q.textContent=h.quote;q.className="q c-"+h.color;
-  var t=$("#cm-text");t.value="";
+function paintDraftChips(){
+  var box=$("#cm-chips");box.textContent="";
+  COLORS.forEach(function(c){
+    var b=el("button","chip");b.type="button";b.setAttribute("aria-pressed",String(cmColor===c[0]));
+    b.appendChild(el("span","dot d-"+c[0]));b.appendChild(document.createTextNode(c[1]));
+    b.addEventListener("click",function(){cmColor=c[0];setDot($("#cm-dot"),cmColor);$("#cm-quote").className="q c-"+cmColor;paintDraftChips();});
+    box.appendChild(b);
+  });
+}
+function openComment(h,isNew){
+  openS("sh-comment");openId=h.id;cmH=h;cmNew=!!isNew;cmColor=h.color;
+  setDot($("#cm-dot"),cmColor);
+  var q=$("#cm-quote");q.textContent=h.quote;q.className="q c-"+cmColor;paintDraftChips();
+  var t=$("#cm-text");t.value=isNew?"":(h.comment||"");
   setTimeout(function(){try{t.focus();}catch(e){}},60);
 }
 $("#cm-save").addEventListener("click",function(){
-  var h=draft;draft=null;closeS();
-  if(h&&cur&&cur.ent){h.comment=$("#cm-text").value.trim();h.updated=Date.now();cur.ent.items.push(h);renderAll();touch();toast("Highlight saved.");}
+  var h=cmH,isNew=cmNew;cmH=null;closeS();
+  if(h&&cur&&cur.ent){h.color=cmColor;h.comment=$("#cm-text").value.trim();h.updated=Date.now();if(isNew)cur.ent.items.push(h);renderAll();touch();}
 });
-$("#cm-skip").addEventListener("click",function(){draft=null;closeS();});
-function openView(id){
-  var h=find(id);if(!h)return;openS("sh-view");openId=id;
-  setDot($("#vw-dot"),h.color);
-  var t=$("#vw-text");t.textContent=h.comment||"No comment.";t.className="vcomment"+(h.comment?"":" none");
-}
-$("#vw-edit").addEventListener("click",function(){var id=openId;if(id)openEdit(id);});
-$("#vw-del").addEventListener("click",function(){
-  var h=find(openId);if(!h)return;
-  h.deleted=true;h.updated=Date.now();touch();closeS();renderAll();
-  toast("Highlight deleted.",function(){h.deleted=false;h.updated=Date.now();touch();renderAll();});
-});
+$("#cm-skip").addEventListener("click",function(){cmH=null;closeS();});
 function openEdit(id){
   var h=find(id);if(!h)return;openS("sh-edit");openId=id;
   var q=$("#ed-quote");q.textContent=h.quote;q.className="q c-"+h.color;
@@ -841,8 +881,8 @@ $("#ed-del").addEventListener("click",function(){
 });
 art.addEventListener("click",function(e){
   var m=e.target.closest&&e.target.closest("mark.hl");if(!m)return;
-  var s=window.getSelection();if(s&&!s.isCollapsed)return;
-  openView(m.getAttribute("data-id"));
+  var sl=window.getSelection();if(sl&&!sl.isCollapsed)return;
+  barForHighlight(m.getAttribute("data-id"));
 });
 function renderHlList(){
   var box=$("#hl-list");box.textContent="";
