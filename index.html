@@ -306,7 +306,7 @@ textarea{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:
 <script>
 (function(){
 "use strict";
-var VERSION="Prototype v19";
+var VERSION="Prototype v20";
 var $=function(s){return document.querySelector(s);};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 var COLORS=[["red","To do"],["orange","Keep"],["yellow","Inspiration"],["green","Writing"],["blue","Research"],["purple","Question"]];
@@ -958,9 +958,9 @@ $("#ad-save").addEventListener("click",function(){
 $("#sync").addEventListener("click",function(){
   var b=this;if(b.classList.contains("spin"))return;
   b.classList.add("spin");
-  var added=0,problems=0,mailErr=null;
+  var added=0,problems=0,skipped=0,nosenders=false,mailErr=null;
   function pull(n){
-    return api("sync",{},170000).then(function(r){added+=r.added||0;problems+=r.problems||0;return r.more&&n<12?pull(n+1):null;});
+    return api("sync",{},170000).then(function(r){added+=r.added||0;problems+=r.problems||0;skipped+=r.skipped||0;if(r.nosenders)nosenders=true;return r.more&&n<12?pull(n+1):null;});
   }
   flush().then(function(r){
     if(!r.ok)return r;
@@ -969,7 +969,9 @@ $("#sync").addEventListener("click",function(){
     b.classList.remove("spin");render();
     if(r.ok){
       if(r.mailErr)toast(r.mailErr.message==="gmail"?"Gmail is not connected to the script yet. Run authorizeGmail in the script editor, then deploy a new version.":r.mailErr.message==="denied"?"The key was refused. Check Settings.":"Could not read the mail right now. Try again in a minute.");
-      else if(added)toast(added+" new item"+(added===1?"":"s")+" saved."+(problems?" "+problems+" could not be saved.":""));
+      else if(nosenders)toast("No email picked up: add your addresses as ALLOWED_SENDERS in the script settings.");
+      else if(added)toast(added+" new item"+(added===1?"":"s")+" saved."+(problems?" "+problems+" could not be saved.":"")+(skipped?" "+skipped+" from other senders ignored.":""));
+      else if(skipped)toast(skipped+" email"+(skipped===1?"":"s")+" from other senders ignored.");
       else toast(r.sent?"Synced. "+r.sent+" change"+(r.sent===1?"":"s")+" sent.":"Up to date.");
     }else if(r.denied)toast("The key was refused. Check Settings.");
     else toast("No connection. Your changes are saved on this device and will go when you are online.");
