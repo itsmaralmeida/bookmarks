@@ -264,7 +264,7 @@ function samples_() {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150"><rect width="640" height="150" rx="10" fill="#eef1f5"/>' +
     '<g fill="#cdd5df"><rect x="40" y="30" width="70" height="90"/><rect x="130" y="45" width="70" height="75"/><rect x="220" y="62" width="70" height="58"/><rect x="310" y="78" width="70" height="42"/><rect x="400" y="94" width="70" height="26"/></g>' +
     '<g><rect x="40" y="30" width="70" height="6" fill="#e5484d"/><rect x="130" y="45" width="70" height="6" fill="#f08a24"/><rect x="220" y="62" width="70" height="6" fill="#2fa66a"/><rect x="310" y="78" width="70" height="6" fill="#3b82f6"/><rect x="400" y="94" width="70" height="6" fill="#8b5cf6"/></g>' +
-    '<text x="500" y="76" font-family="sans-serif" font-size="14" fill="#5b6878">each pass keeps one</text><text x="500" y="96" font-family="sans-serif" font-size="14" fill="#5b6878">sentence, drops the rest</text></svg>');
+    '<text x="500" y="76" font-family="sans-serif" font-size="14" fill="#5b6878">each pass keeps</text><text x="500" y="96" font-family="sans-serif" font-size="14" fill="#5b6878">one sentence</text></svg>');
 
   var essay =
     '<h1>Why I save more than I read</h1><p class="by">Sample essay written for this test · 4 min read</p>' +

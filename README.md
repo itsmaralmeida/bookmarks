@@ -12,6 +12,43 @@ Everything you save stays in **your own Google Drive**. There is no company serv
 - **Nightly backup** of the whole library to a second Drive folder (one copy, overwritten each night).
 - **Private by design:** your articles never touch this repository. The app talks to your own script, and every request needs a secret key only you know.
 
+## Screenshots
+
+All screenshots use the built-in sample articles, not a real library.
+
+### Library
+
+| Desktop | Mobile |
+|---|---|
+| ![Library on desktop](screenshots/library-desktop.png) | ![Library on mobile](screenshots/library-mobile.png) |
+
+### Reader
+
+| Desktop | Mobile |
+|---|---|
+| ![Reader on desktop](screenshots/reader-desktop.png) | ![Reader on mobile](screenshots/reader-mobile.png) |
+
+### Highlights and comments
+
+Select text and tap a colour. Tap a highlight to add or read its comment.
+
+| Desktop | Mobile |
+|---|---|
+| ![Highlights on desktop](screenshots/highlights-desktop.png) | ![Highlights on mobile](screenshots/highlights-mobile.png) |
+| ![A comment on desktop](screenshots/comment-desktop.png) | ![A comment on mobile](screenshots/comment-mobile.png) |
+
+### Light, Medium and Dark
+
+One button at the top of the library (and in the reader) cycles through the three themes.
+
+![Library in Light, Medium and Dark on mobile](screenshots/themes-library-mobile.png)
+
+![Reader in Light, Medium and Dark on mobile](screenshots/themes-reader-mobile.png)
+
+![Library in Light, Medium and Dark on desktop](screenshots/themes-library-desktop.png)
+
+![Reader in Light, Medium and Dark on desktop](screenshots/themes-reader-desktop.png)
+
 ## How it fits together
 
 | Part | Where it lives | What it does |
